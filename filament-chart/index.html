@@ -34,7 +34,59 @@ function typeGroups(rows){
   }
   return groups;
 }
+const hueStarts=new Map([
+  ['Beige, Braun & Naturtöne',350],
+  ['Gelb, Gold & Orange',350],
+  ['Rot & Koralle',320],
+  ['Grün & Olive',45],
+  ['Türkis & Cyan',120],
+  ['Blau',165],
+  ['Rosa, Pink & Violett',240],
+  ['Mehrfarbig & Farbwechsel',0]
+]);
+const swatchTones=new Map();
+async function readSwatchTones(){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=12;
+  const context=canvas.getContext('2d',{willReadFrequently:true});
+  if(!context)return;
+  async function sample(row){
+    try{
+      const image=new Image();
+      image.src=row.img;
+      await image.decode();
+      const width=image.naturalWidth,height=image.naturalHeight;
+      context.clearRect(0,0,12,12);
+      // Sample the centre of the printed swatch, away from the product-photo background.
+      context.drawImage(image,width*.35,height*.33,width*.30,height*.34,0,0,12,12);
+      const pixels=context.getImageData(0,0,12,12).data;
+      const channels=[0,0,0];
+      let weight=0;
+      for(let i=0;i<pixels.length;i+=4){
+        const alpha=pixels[i+3]/255;
+        for(let channel=0;channel<3;channel++)channels[channel]+=pixels[i+channel]*alpha;
+        weight+=alpha;
+      }
+      if(!weight)return;
+      const [r,g,b]=channels.map(value=>value/weight/255);
+      const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
+      const hue=delta===0?0:60*(max===r?(g-b)/delta:max===g?2+(b-r)/delta:4+(r-g)/delta);
+      const lightness=.2126*r+.7152*g+.0722*b;
+      const start=hueStarts.get(row.family);
+      const hueBand=start===undefined||delta<.035?0:Math.floor(((hue-start+720)%360)/12);
+      swatchTones.set(row,{hueBand,lightness});
+    }catch{
+      // Keep swatches without readable images in their catalogue order at the end.
+    }
+  }
+  for(let i=0;i<data.length;i+=24)await Promise.all(data.slice(i,i+24).map(sample));
+}
+function compareSwatchTone(a,b){
+  const first=swatchTones.get(a),second=swatchTones.get(b);
+  if(!first||!second)return Number(!!second)-Number(!!first);
+  return first.hueBand-second.hueBand||second.lightness-first.lightness;
+}
 function render(){const term=q.value.trim().toLocaleLowerCase(lang);const rows=data.filter(r=>(!status.value||r.status===status.value)&&(!material||r.material===material)&&(!typ.value||r.typ===typ.value)&&matchesColor(r,color.value)&&(!term||(aliases[term]?matchesColor(r,aliases[term]):[r.name,r.code,r.typ,r.family,t(r.family)].join(' ').toLocaleLowerCase(lang).includes(term))));$('count').textContent=totalText(rows.length,data.length);nav();results.replaceChildren();if(!rows.length){results.append(el('div','empty',t('Keine Farben entsprechen dieser Filterkombination.')));return;}const byType=sorting.value==='type';
-const groups=byType?typeGroups(rows):familyOrder.map(f=>({label:t(f),group:rows.filter(r=>r.family===f)}));
+const groups=byType?typeGroups(rows):familyOrder.map(f=>({label:t(f),group:rows.filter(r=>r.family===f).sort(compareSwatchTone)}));
 for(const {label,group,material:heading} of groups){if(!group.length)continue;if(heading)results.append(el('h2','catalog-material-heading',heading));let section=el('section','section'),title=el(byType?'h3':'h2',byType?'catalog-type-heading':'',label),grid=el('div','grid');title.append(el('span','family-count',groupText(group.length)));section.append(title,grid);for(const r of group){let tile=el('article','tile'),im=el('img');im.src=r.img;im.alt=r.name+' – '+r.typ;im.loading='lazy';tile.append(im,el('div','name',r.name),el('div','meta',r.typ+' / '+r.code+(r.note?' · '+t(r.note):'')),el('div','status '+r.status,'● '+t(r.status==='Offen'?'Nicht vorhanden':r.status)));grid.append(tile);}results.append(section);}}
-[status,typ,color,sorting].forEach(e=>e.addEventListener('change',render));q.addEventListener('input',render);$('reset').onclick=()=>{material=status.value=q.value=color.value='';types();typ.value='';render();};$('print').onclick=()=>{document.querySelectorAll('img').forEach(i=>i.loading='eager');window.print();};types();render();}catch(e){document.getElementById('count').textContent=t('Katalog konnte nicht geladen werden.');document.getElementById('results').textContent=t('Bitte lade die Seite erneut.')+' '+e.message;}})();</script></body></html>
+[status,typ,color,sorting].forEach(e=>e.addEventListener('change',render));q.addEventListener('input',render);$('reset').onclick=()=>{material=status.value=q.value=color.value='';types();typ.value='';render();};$('print').onclick=()=>{document.querySelectorAll('img').forEach(i=>i.loading='eager');window.print();};types();render();readSwatchTones().then(()=>{if(sorting.value==='color')render();});}catch(e){document.getElementById('count').textContent=t('Katalog konnte nicht geladen werden.');document.getElementById('results').textContent=t('Bitte lade die Seite erneut.')+' '+e.message;}})();</script></body></html>
