@@ -98,3 +98,9 @@ html[data-theme=dark] .stage-print-page .stage-print-category{color:#92c9c1}
   .stage-print-page #stage-print-title{font-size:clamp(25px,7vw,34px)}
 }
 @media print{.stage-print-scene{display:none}.stage-print-page .stage-print-intro{display:block;min-height:0}}
+
+.catalog-sort{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:650}
+.catalog-sort select{width:auto;min-width:100px;padding:7px 12px}
+.catalog-material-heading{margin:28px 0 0;padding-top:14px;border-top:1px solid var(--stage-line);font-size:clamp(23px,3vw,32px);line-height:1.2}
+.catalog-material-heading:first-child{margin-top:0}
+.section .catalog-type-heading{display:flex;align-items:baseline;gap:10px;margin:12px 0;font-size:18px;line-height:1.3}
