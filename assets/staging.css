@@ -35,3 +35,66 @@ html[data-theme=dark] .stage-header-top,html[data-theme=dark] .stage-site-header
 @media print{.stage-site-header{display:none}}
 
 html{scrollbar-gutter:stable}
+
+/* Shared 3D-print page layout */
+.stage-print-catalogue,.stage-print-request,.stage-print-projects{background:var(--stage-bg);color:var(--stage-fg)}
+.stage-print-catalogue main.stage-print-page,
+.stage-print-projects main.stage-print-page,
+.stage-print-request .wrap{
+  box-sizing:border-box;width:100%;max-width:1450px;margin:0 auto;
+  padding:0 clamp(24px,6.6vw,104px) 48px;
+}
+.stage-print-request main.stage-print-page{margin:0;padding:0;max-width:none}
+.stage-print-page{font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.stage-print-page .stage-print-intro{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(120px,24vw,280px);
+  align-items:center;gap:clamp(16px,4vw,48px);min-height:210px;
+  padding:28px 0;margin:0 0 24px;border-bottom:1px solid var(--stage-line);
+}
+.stage-print-page .stage-print-category{
+  margin:0 0 8px;color:#326a66;font-weight:750;font-size:12px;
+  line-height:1.5;letter-spacing:.13em;text-transform:uppercase;
+}
+html[data-theme=dark] .stage-print-page .stage-print-category{color:#92c9c1}
+.stage-print-page #stage-print-title{
+  margin:0;color:var(--stage-fg);font-size:clamp(36px,5vw,64px);
+  font-weight:750;line-height:1.06;letter-spacing:-.055em;overflow-wrap:anywhere;
+}
+.stage-print-page .stage-print-description{
+  margin:12px 0 0;color:var(--stage-muted);font-size:clamp(15px,1.35vw,18px);
+}
+.stage-print-scene{
+  position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;
+  width:100%;aspect-ratio:1.9;border-radius:22px;background:#b0d3e9;
+}
+.stage-print-scene::before{
+  content:"";position:absolute;inset:54% -15% -40%;background:#fafbf9;
+  border-radius:50%;transform:rotate(-8deg);
+}
+.stage-print-scene::after{
+  content:"";position:absolute;top:11%;right:12%;width:15%;aspect-ratio:1;
+  border-radius:50%;background:#e6f3f5;z-index:-1;
+}
+.stage-print-scene img{position:relative;width:58%;height:90%;object-fit:contain}
+.stage-print-request .stage-print-page > .hero{margin:0;padding:0}
+.stage-print-page .stage-request-shortcuts{justify-content:flex-start;padding:0;margin:0 0 16px}
+.stage-print-page .stage-request-shortcuts a{color:var(--stage-fg);font-size:14px;font-weight:650}
+.stage-print-page :is(.searchArea,.panel,.stage-card,.tile,.modelcard){
+  border:1px solid var(--stage-line);border-radius:20px;background:var(--stage-card);box-shadow:none;
+}
+.stage-print-page :is(.searchArea,.panel,.stage-card){padding:clamp(16px,2.4vw,24px)}
+.stage-print-page .controls{padding-top:0}
+.stage-print-page :is(select,input:not([type="checkbox"]):not([type="radio"]),textarea){
+  border:1px solid var(--stage-line);border-radius:14px;color:var(--stage-fg);background:var(--stage-card);
+}
+.stage-print-page :is(.material-nav button,.searchbar button,.chips button){border-radius:24px}
+@media(max-width:760px){
+  .stage-print-catalogue main.stage-print-page,.stage-print-projects main.stage-print-page,.stage-print-request .wrap{padding-inline:24px}
+  .stage-print-page .stage-print-intro{min-height:165px;padding:22px 0;margin-bottom:18px}
+  .stage-print-scene{border-radius:14px}
+}
+@media(max-width:430px){
+  .stage-print-page .stage-print-intro{grid-template-columns:minmax(0,1fr) 100px;gap:12px}
+  .stage-print-page #stage-print-title{font-size:clamp(25px,7vw,34px)}
+}
+@media print{.stage-print-scene{display:none}.stage-print-page .stage-print-intro{display:block;min-height:0}}
