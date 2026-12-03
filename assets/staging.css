@@ -33,3 +33,5 @@ html[data-theme=dark] .stage-header-top,html[data-theme=dark] .stage-site-header
 @media(max-width:760px){.stage-site-header{padding:0 24px}.stage-header-top{padding:22px 0 20px}.stage-header-logo{width:90px}.stage-site-header .languages button{padding:7px 10px}}
 @media(max-width:420px){.stage-site-header .languages button{padding-inline:7px}}
 @media print{.stage-site-header{display:none}}
+
+html{scrollbar-gutter:stable}
