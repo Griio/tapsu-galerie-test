@@ -1,1 +1,39 @@
-{"headers":[{"source":"/(.*)","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"}]}],"rewrites":[{"source":"/Filamentkarte/","destination":"/filamentkarte/"}]}
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/Filamentkarte/",
+      "destination": "/filamentkarte/"
+    },
+    {
+      "source": "/3d-druck/druckanfrage/",
+      "destination": "/druckanfrage/"
+    },
+    {
+      "source": "/3d-druck/projekte/",
+      "destination": "/projekte/"
+    },
+    {
+      "source": "/3d-druck/filament-auswahl/",
+      "destination": "/filamentkarte/"
+    },
+    {
+      "source": "/3d-druck/filament-selection/",
+      "destination": "/filament-chart/"
+    },
+    {
+      "source": "/3d-druck/filamenttivalikoima/",
+      "destination": "/filamenttikartta/"
+    }
+  ]
+}
