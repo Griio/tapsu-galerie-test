@@ -37,19 +37,48 @@ if(n){
   n.append(a(0),group,a(4));
   document.addEventListener('pointerdown',event=>{if(!group.contains(event.target))group.open=false});
   group.addEventListener('keydown',event=>{if(event.key==='Escape'&&group.open){group.open=false;label.focus()}});
-  const options=document.createElement('div');
-  options.className='stage-options';
-  const homeLanguages=path==='/'&&document.querySelector('header .languages');
-  if(!homeLanguages){
-    for(const l of langs){
-      const button=document.createElement('button');
-      button.type='button';
-      button.textContent=l.toUpperCase();
-      button.setAttribute('aria-pressed',String(l===lang));
-      button.onclick=()=>window.tapsuSetLang(l);
-      options.append(button);
+  const previousHeader=path==='/'?document.querySelector('.wrap > header'):n.previousElementSibling;
+  if(catalogueLang){
+    previousHeader?.querySelectorAll('.brandline,.language-nav').forEach(element=>element.classList.add('stage-replaced-header'));
+  }else if(previousHeader?.tagName==='HEADER'){
+    if(isRequest){
+      const shortcuts=previousHeader.querySelector('nav');
+      const requestContent=document.getElementById('home');
+      if(shortcuts&&requestContent){
+        shortcuts.classList.add('stage-request-shortcuts');
+        requestContent.prepend(shortcuts);
+      }
     }
+    previousHeader.remove();
   }
+  const header=document.createElement('div');
+  header.className='stage-site-header';
+  header.setAttribute('role','banner');
+  const top=document.createElement('div');
+  top.className='stage-header-top';
+  const logo=document.createElement('img');
+  logo.className='stage-header-logo';
+  logo.src='/assets/site-header-logo.png';
+  logo.alt='tapsu';
+  const options=document.createElement('div');
+  options.className='stage-header-options';
+  const languages=document.createElement('nav');
+  languages.className='languages';
+  languages.setAttribute('aria-label','Sprache / Language / Kieli');
+  for(const l of langs){
+    const languageButton=document.createElement('button');
+    languageButton.type='button';
+    languageButton.dataset.lang=l;
+    languageButton.textContent=l.toUpperCase();
+    languageButton.setAttribute('aria-pressed',String(l===lang));
+    languageButton.onclick=()=>window.tapsuSetLang(l);
+    languages.append(languageButton);
+  }
+  options.append(languages);
+  top.append(logo,options);
+  header.append(top,n);
+  document.body.prepend(header);
+  if(path==='/')document.body.classList.add('stage-shared-home');
   const button=document.createElement('button');
   button.type='button';
   button.className='stage-theme theme-toggle';
@@ -74,11 +103,7 @@ if(n){
     renderTheme();
   });
   options.append(button);
-  if(homeLanguages){
-    options.classList.add('stage-header-options');
-    homeLanguages.replaceWith(options);
-    options.prepend(homeLanguages);
-  }else n.append(options);
+
 }
 if(catalogueLang){
   const title=document.querySelector('.cataloghero h1, h1');
