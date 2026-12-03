@@ -75,7 +75,7 @@ html[data-theme=dark] .stage-print-page .stage-print-category{color:#92c9c1}
   content:"";position:absolute;top:11%;right:12%;width:15%;aspect-ratio:1;
   border-radius:50%;background:#e6f3f5;z-index:-1;
 }
-.stage-print-scene img{position:relative;width:58%;height:90%;object-fit:contain}
+.stage-print-scene img{position:absolute;inset:5% 21%;width:58%;height:90%;object-fit:contain}
 .stage-print-request .stage-print-page > .hero{margin:0;padding:0}
 .stage-print-page .stage-request-shortcuts{justify-content:flex-start;padding:0;margin:0 0 16px}
 .stage-print-page .stage-request-shortcuts a{color:var(--stage-fg);font-size:14px;font-weight:650}
