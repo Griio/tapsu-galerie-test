@@ -1,0 +1,87 @@
+body {
+  margin: 0;
+  background: var(--stage-bg);
+  color: var(--stage-fg);
+}
+.directory-back, .directory-search {
+  font-weight: 650;
+  text-underline-offset: .25em;
+}
+.directory-back {
+  display: inline-block;
+  padding: 6px 0;
+  font-size: .9rem;
+}
+#directory-query {
+  margin: 12px 0 0;
+  color: var(--stage-muted);
+  overflow-wrap: anywhere;
+}
+.directory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0 32px;
+  padding: 0;
+  list-style: none;
+}
+.directory-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--stage-line);
+  border-radius: 20px;
+  background: var(--stage-card);
+}
+.directory-card:hover, .directory-card:focus-within {
+  border-color: var(--stage-muted);
+}
+.directory-website {
+  display: block;
+  flex: 1;
+  padding: 20px;
+  border-radius: inherit;
+  text-decoration: none;
+}
+.directory-source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--stage-muted);
+  font-size: .875rem;
+}
+.directory-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 10px;
+  background: #fff;
+  color: #102542;
+  font-weight: 750;
+}
+.directory-mark img { object-fit: contain; }
+.directory-arrow { margin-left: auto; font-size: 1.15rem; }
+.directory-website h2 {
+  margin: 14px 0 4px;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+.directory-website:is(:hover, :focus-visible) h2 { text-decoration: underline; text-underline-offset: .15em; }
+.directory-website p { margin: 0; color: var(--stage-muted); line-height: 1.45; }
+.directory-search {
+  align-self: flex-start;
+  margin: 0 20px 16px;
+  padding-block: 4px;
+  font-size: .875rem;
+}
+.directory-card a:focus-visible, .directory-back:focus-visible {
+  outline: 3px solid var(--stage-accent);
+  outline-offset: 3px;
+}
+@media (max-width: 930px) {
+  .directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 590px) {
+  .directory-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}

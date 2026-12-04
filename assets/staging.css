@@ -6,7 +6,7 @@
 .stage-header-options .stage-theme{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--stage-line);border-radius:50%;background:var(--stage-card);color:var(--stage-fg);cursor:pointer}
 #tapsu-navigation .stage-dropdown{position:relative}
 #tapsu-navigation .stage-dropdown summary{color:var(--stage-fg);font-weight:650;cursor:pointer}
-#tapsu-navigation .stage-dropdown:has([aria-current=page]) summary{text-decoration:underline;text-underline-offset:5px}
+#tapsu-navigation .stage-dropdown:has([aria-current]) summary{text-decoration:underline;text-underline-offset:5px}
 #tapsu-navigation .stage-dropdown div{position:absolute;z-index:10;min-width:170px;padding:6px;border:1px solid var(--stage-line);border-radius:12px;background:var(--stage-card);box-shadow:0 6px 18px #10254226}
 #tapsu-navigation .stage-dropdown a{display:block;padding:8px 10px;white-space:nowrap}
 @media(max-width:600px){#tapsu-navigation .stage-dropdown summary{font-size:12px}.stage-header-options{gap:4px}.stage-header-options .languages button{padding-inline:7px}.stage-header-options .stage-theme{width:34px;height:34px}}
@@ -37,9 +37,10 @@ html[data-theme=dark] .stage-header-top,html[data-theme=dark] .stage-site-header
 html{scrollbar-gutter:stable}
 
 /* Shared 3D-print page layout */
-.stage-print-catalogue,.stage-print-request,.stage-print-projects{background:var(--stage-bg);color:var(--stage-fg)}
+.stage-print-catalogue,.stage-print-request,.stage-print-projects,.stage-print-directory{background:var(--stage-bg);color:var(--stage-fg)}
 .stage-print-catalogue main.stage-print-page,
 .stage-print-projects main.stage-print-page,
+.stage-print-directory main.stage-print-page,
 .stage-print-request .wrap{
   box-sizing:border-box;width:100%;max-width:1450px;margin:0 auto;
   padding:0 clamp(24px,6.6vw,104px) 48px;
@@ -89,7 +90,7 @@ html[data-theme=dark] .stage-print-page .stage-print-category{color:#92c9c1}
 }
 .stage-print-page :is(.material-nav button,.searchbar button,.chips button){border-radius:24px}
 @media(max-width:760px){
-  .stage-print-catalogue main.stage-print-page,.stage-print-projects main.stage-print-page,.stage-print-request .wrap{padding-inline:24px}
+  .stage-print-catalogue main.stage-print-page,.stage-print-projects main.stage-print-page,.stage-print-directory main.stage-print-page,.stage-print-request .wrap{padding-inline:24px}
   .stage-print-page .stage-print-intro{min-height:165px;padding:22px 0;margin-bottom:18px}
   .stage-print-scene{border-radius:14px}
 }

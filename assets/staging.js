@@ -4,6 +4,7 @@ const normalize=value=>value.replace(/\/$/,'');
 const catalogueLang=langs.find(code=>[slugs[code],legacySlugs[code]].some(url=>normalize(url)===normalize(path)));
 const requestPath='/3d-druck/druckanfrage/';
 const projectsPath='/3d-druck/projekte/';
+const isPlatforms=normalize(path)===normalize(requestPath+'plattformen/');
 const isRequest=[requestPath,'/druckanfrage/'].some(url=>normalize(url)===normalize(path));
 const isProjects=[projectsPath,'/projekte/'].some(url=>normalize(url)===normalize(path));
 const lang=catalogueLang??(langs.includes(params.get('lang'))?params.get('lang'):langs.includes(stored)?stored:'de');window.tapsuLang=lang;try{localStorage.setItem('tapsu-lang',lang)}catch{}root.lang=lang;let theme;try{theme=localStorage.getItem('tapsu-theme')}catch{}root.dataset.theme=theme==='dark'||theme==='light'?theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
@@ -14,6 +15,7 @@ document.addEventListener('DOMContentLoaded',()=>{root.lang=lang;const names={
   en:['Home','Filament selection','Print request','Projects','Contact','Legal notice','Privacy','Administration'],
   fi:['Etusivu','Filamenttivalikoima','Tulostuspyyntö','Projektit','Yhteystiedot','Sivuston tiedot','Tietosuoja','Hallinta']
 }[lang];
+const platformsLabel={de:'Plattformen',en:'Platforms',fi:'Mallialustat'}[lang];
 const urls=['/',slugs[lang],requestPath,projectsPath,'/kontakt/','/impressum/','/datenschutz/','/admin/'];
 const current=(i)=>i===1?!!catalogueLang:i===2?isRequest:i===3?isProjects:normalize(path)===normalize(urls[i]);
 const a=(i)=>{
@@ -21,6 +23,7 @@ const a=(i)=>{
   link.href=urls[i]+(i===1?'':'?lang='+lang);
   link.textContent=names[i];
   if(current(i))link.setAttribute('aria-current','page');
+  else if(i===2&&isPlatforms)link.setAttribute('aria-current','location');
   return link;
 };
 const n=document.getElementById('tapsu-navigation');
@@ -105,8 +108,8 @@ if(n){
   options.append(button);
 
 }
-if(catalogueLang||isRequest||isProjects){
-  const section=catalogueLang?1:isRequest?2:3;
+if(catalogueLang||isRequest||isProjects||isPlatforms){
+  const section=catalogueLang?1:isRequest?2:isProjects?3:4;
   const content=document.querySelector('main');
   const previousIntro=content.querySelector(catalogueLang?'header':isRequest?'.brandHero':'h1');
   const intro=document.createElement('section');
@@ -118,13 +121,13 @@ if(catalogueLang||isRequest||isProjects){
   category.textContent={de:'3D-Druck',en:'3D printing',fi:'3D-tulostus'}[lang];
   const heading=document.createElement('h1');
   heading.id='stage-print-title';
-  heading.textContent=names[section];
+  heading.textContent=isPlatforms?platformsLabel:names[section];
   const description=document.createElement('p');
   description.className='stage-print-description';
   description.textContent={
-    de:['Filamentfarben, Materialien und Verfügbarkeit im Überblick.','Entdecke 3D-Modelle und stelle deine Druckanfrage zusammen.','Hier findest du fertige 3D-Drucke von Tapsu.'],
-    en:['Browse filament colours, materials and availability.','Explore 3D models and put together a print request.','Explore finished 3D prints from Tapsu.'],
-    fi:['Tutustu filamenttien väreihin, materiaaleihin ja saatavuuteen.','Etsi 3D-malleja ja kokoa tulostuspyyntösi.','Tutustu Tapsun valmiisiin 3D-tulosteisiin.']
+    de:['Filamentfarben, Materialien und Verfügbarkeit im Überblick.','Entdecke 3D-Modelle und stelle deine Druckanfrage zusammen.','Hier findest du fertige 3D-Drucke von Tapsu.','Entdecke Websites mit 3D-Modellen für dein nächstes Druckprojekt.'],
+    en:['Browse filament colours, materials and availability.','Explore 3D models and put together a print request.','Explore finished 3D prints from Tapsu.','Explore websites with 3D models for your next print.'],
+    fi:['Tutustu filamenttien väreihin, materiaaleihin ja saatavuuteen.','Etsi 3D-malleja ja kokoa tulostuspyyntösi.','Tutustu Tapsun valmiisiin 3D-tulosteisiin.','Löydä 3D-malleja seuraavaan tulostusprojektiisi eri sivustoilta.']
   }[lang][section-1];
   copy.append(category,heading,description);
   const scene=document.createElement('div');
@@ -138,8 +141,12 @@ if(catalogueLang||isRequest||isProjects){
   previousIntro?.remove();
   content.prepend(intro);
   content.classList.add('stage-print-page');
-  document.body.classList.add(catalogueLang?'stage-print-catalogue':isRequest?'stage-print-request':'stage-print-projects');
-  if(isRequest)document.querySelector('.stage-request-shortcuts')?.setAttribute('aria-label','Druckanfrage');
-  document.title=names[section]+' · tapsu';
+  document.body.classList.add(catalogueLang?'stage-print-catalogue':isRequest?'stage-print-request':isPlatforms?'stage-print-directory':'stage-print-projects');
+  if(isRequest){
+    document.querySelector('.stage-request-shortcuts')?.setAttribute('aria-label',names[2]);
+    document.getElementById('platforms-link').textContent=platformsLabel;
+    document.getElementById('collection-label').textContent={de:'Kollektion',en:'Collection',fi:'Kokoelma'}[lang];
+  }
+  document.title=heading.textContent+' · tapsu';
 }
 const footer=document.getElementById('tapsu-footer');if(footer)for(let i=5;i<8;i++)footer.append(a(i));if(params.get('stock')==='1'&&document.getElementById('status')?.tagName==='SELECT'){document.getElementById('status').value='Vorhanden';document.getElementById('status').dispatchEvent(new Event('change'))}if(isRequest&&lang!=='de'){const note=document.createElement('p');note.textContent=lang==='en'?'The request form is currently in German.':'Tulostuspyyntölomake on toistaiseksi saksankielinen.';note.className='stage-badge';document.querySelector('.stage-print-intro')?.after(note)}});})();
