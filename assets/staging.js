@@ -46,10 +46,11 @@ if(n){
   }else if(previousHeader?.tagName==='HEADER'){
     if(isRequest){
       const shortcuts=previousHeader.querySelector('nav');
-      const requestContent=document.getElementById('home');
-      if(shortcuts&&requestContent){
+      if(shortcuts){
         shortcuts.classList.add('stage-request-shortcuts');
-        requestContent.prepend(shortcuts);
+        shortcuts.style.marginInlineStart='auto';
+        shortcuts.style.padding='0';
+        n.append(shortcuts);
       }
     }
     previousHeader.remove();
