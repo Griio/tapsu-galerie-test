@@ -218,5 +218,67 @@ page++;more=pendingSources.length>0;$('liveinfo').textContent=liveItems.length+'
 function schedule(){clearTimeout(timer);$('results').hidden=false;render();if(!$('search').value.trim()){live(true);return}timer=setTimeout(()=>live(true),650)}$('search').oninput=schedule;$('searchbtn').onclick=()=>{clearTimeout(timer);render();live(true)};platformFilter.onchange=()=>{updateFilterLabel();schedule()};$('freeonly').onchange=schedule;$('reset').onclick=()=>{$('search').value='';resetPlatformFilter();$('freeonly').checked=false;schedule()};$('moreLive').onclick=()=>live(false);new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&more&&!busy)live(false)},{rootMargin:'100px'}).observe($('moreLive'));if ($('search').value.trim()) live(); else fetch('/api/search').then(r=>r.json()).then(d=>{$('liveinfo').textContent=d.configured?'Live-Suche bereit. Suchbegriff eingeben.':'Live-Suche vorbereitet · API-Token nicht eingerichtet.'}).catch(()=>{$('liveinfo').textContent='Live-Suche derzeit nicht verfügbar.'});renderCart();
 
 const brandSnow=document.querySelector('.snowfall');if(brandSnow)for(let i=0;i<16;i++){const f=document.createElement('i');f.style.setProperty('--x',((i*37+7)%100)+'%');f.style.setProperty('--d',(8+i%6*2)+'s');f.style.setProperty('--delay',(-i*1.63)+'s');brandSnow.append(f)}
-window.tapsuCatalog().then(rows=>{for(const r of rows.filter(r=>!/2[.,]85/.test(r.note||'')&& !/^(Support|PVA)$/.test(r.material))){(palette[r.material]??=[]).push({name:r.name,img:r.img,available:r.status==='Vorhanden'})}catalogueReady=true;renderCart();persist()}).catch(()=>{$('status').textContent='Filamentbestand nicht verfügbar. Versand vorübergehend deaktiviert.';refreshSendState()});
+const colourFamilyOrder=[
+  'Beige, Braun & Naturtöne','Gelb, Gold & Orange','Rot & Koralle','Rosa, Pink & Violett',
+  'Grün & Olive','Türkis & Cyan','Blau','Weiß, Grau & Schwarz','Mehrfarbig & Farbwechsel'
+];
+const hueStarts=new Map([
+  ['Beige, Braun & Naturtöne',350],
+  ['Gelb, Gold & Orange',350],
+  ['Rot & Koralle',320],
+  ['Grün & Olive',45],
+  ['Türkis & Cyan',120],
+  ['Blau',165],
+  ['Rosa, Pink & Violett',240],
+  ['Mehrfarbig & Farbwechsel',0]
+]);
+const swatchTones=new Map();
+async function readSwatchTones(data){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=12;
+  const context=canvas.getContext('2d',{willReadFrequently:true});
+  if(!context)return;
+  async function sample(row){
+    try{
+      const image=new Image();
+      image.src=row.img;
+      await image.decode();
+      const width=image.naturalWidth,height=image.naturalHeight;
+      context.clearRect(0,0,12,12);
+      // Sample the centre of the printed swatch, away from the product-photo background.
+      context.drawImage(image,width*.35,height*.33,width*.30,height*.34,0,0,12,12);
+      const pixels=context.getImageData(0,0,12,12).data;
+      const channels=[0,0,0];
+      let weight=0;
+      for(let i=0;i<pixels.length;i+=4){
+        const alpha=pixels[i+3]/255;
+        for(let channel=0;channel<3;channel++)channels[channel]+=pixels[i+channel]*alpha;
+        weight+=alpha;
+      }
+      if(!weight)return;
+      const [r,g,b]=channels.map(value=>value/weight/255);
+      const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
+      const hue=delta===0?0:60*(max===r?(g-b)/delta:max===g?2+(b-r)/delta:4+(r-g)/delta);
+      const lightness=.2126*r+.7152*g+.0722*b;
+      const start=hueStarts.get(row.family);
+      const hueBand=start===undefined||delta<.035?0:Math.floor(((hue-start+720)%360)/12);
+      swatchTones.set(row,{hueBand,lightness});
+    }catch{
+      // Keep swatches without readable images in their catalogue order at the end.
+    }
+  }
+  for(let i=0;i<data.length;i+=24)await Promise.all(data.slice(i,i+24).map(sample));
+}
+function compareSwatchTone(a,b){
+  const first=swatchTones.get(a),second=swatchTones.get(b);
+  if(!first||!second)return Number(!!second)-Number(!!first);
+  return first.hueBand-second.hueBand||second.lightness-first.lightness;
+}
+
+window.tapsuCatalog().then(async rows=>{
+  const filaments=rows.filter(row=>!/2[.,]85/.test(row.note||'')&&!/^(Support|PVA)$/.test(row.material));
+  await readSwatchTones(filaments);
+  const familyRank=row=>{const index=colourFamilyOrder.indexOf(row.family);return index<0?colourFamilyOrder.length:index};
+  filaments.sort((first,second)=>familyRank(first)-familyRank(second)||compareSwatchTone(first,second));
+  for(const r of filaments){(palette[r.material]??=[]).push({name:r.name,img:r.img,available:r.status==='Vorhanden'})}catalogueReady=true;renderCart();persist()}).catch(()=>{$('status').textContent='Filamentbestand nicht verfügbar. Versand vorübergehend deaktiviert.';refreshSendState()});
 </script></body></html>
